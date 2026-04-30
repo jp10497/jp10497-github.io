@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Hattie B's — All Locations Demographics</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --red: #C8102E;
+    --dark: #111111;
+    --mid: #2A2A2A;
+    --cream: #F5F0E8;
+    --muted: #888;
+    --border: #E0DAD0;
+    --open-bg: #EDF7EE;
+    --open-txt: #1B6B23;
+    --pipeline-bg: #FFF4E0;
+    --pipeline-txt: #8A5A00;
+    --target-bg: #EFF4FF;
+    --target-txt: #1A3B8A;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: var(--cream);
+    font-family: 'IBM Plex Sans', sans-serif;
+    color: var(--dark);
+    min-height: 100vh;
+  }
+
+  /* ── HEADER ── */
+  header {
+    background: var(--dark);
+    padding: 20px 32px 18px;
+    display: flex;
+    align-items: baseline;
+    gap: 24px;
+    border-bottom: 3px solid var(--red);
+  }
+  header h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: 22px;
+    color: #fff;
+    letter-spacing: -0.3px;
+  }
+  header .sub {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    color: var(--red);
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+  }
+  header .count {
+    margin-left: auto;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    color: #666;
+  }
+
+  /* ── CONTROLS ── */
+  .controls {
+    background: #fff;
+    border-bottom: 1px solid var(--border);
+    padding: 10px 32px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+  .filter-label {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--muted);
+    letter-spacing: 1px;
+    text-transform: uppercase;
+  }
+  .filter-btns { display: flex; gap: 6px; }
+  .filter-btn {
+    padding: 4px 12px;
+    border-radius: 20px;
+    border: 1.5px solid var(--border);
+    background: transparent;
+    font-family: 'IBM Plex Sans', sans-serif;
+    font-size: 12px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.15s;
+    color: var(--dark);
+  }
+  .filter-btn:hover { border-color: var(--red); color: var(--red); }
+  .filter-btn.active { background: var(--red); border-color: var(--red); color: #fff; }
+  .search-wrap { margin-left: auto; position: relative; }
+  .search-wrap input {
+    padding: 5px 12px 5px 30px;
+    border: 1.5px solid var(--border);
+    border-radius: 20px;
+    font-family: 'IBM Plex Sans', sans-serif;
+    font-size: 12px;
+    background: var(--cream);
+    outline: none;
+    width: 200px;
+    transition: border-color 0.15s;
+  }
+  .search-wrap input:focus { border-color: var(--red); }
+  .search-wrap::before {
+    content: '⌕';
+    position: absolute;
+    left: 10px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--muted);
+    font-size: 14px;
+  }
+
+  /* ── TABLE WRAPPER ── */
+  .table-wrap {
+    overflow-x: auto;
+    padding: 0 0 40px;
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 1400px;
+  }
+
+  /* ── THEAD ── */
+  thead {
+    position: sticky;
+    top: 0;
+    z-index: 10;
+  }
+  thead tr:first-child th {
+    background: var(--dark);
+    color: #fff;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 9px;
+    letter-spacing: 1.2px;
+    text-transform: uppercase;
+    padding: 8px 10px 4px;
+    text-align: center;
+    border-right: 1px solid #333;
+  }
+  thead tr:first-child th:first-child { text-align: left; border-right: 1px solid #333; }
+  thead tr:first-child th.group-race { border-left: 2px solid var(--red); }
+
+  thead tr:last-child th {
+    background: #1E1E1E;
+    color: #aaa;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 9px;
+    letter-spacing: 0.8px;
+    text-transform: uppercase;
+    padding: 5px 10px 7px;
+    text-align: right;
+    border-right: 1px solid #333;
+    white-space: nowrap;
+    cursor: pointer;
+    user-select: none;
+    transition: color 0.1s;
+  }
+  thead tr:last-child th:hover { color: #fff; }
+  thead tr:last-child th.sorted-asc::after { content: ' ▲'; color: var(--red); }
+  thead tr:last-child th.sorted-desc::after { content: ' ▼'; color: var(--red); }
+  thead tr:last-child th:first-child { text-align: left; cursor: pointer; }
+  thead tr:last-child th.group-race { border-left: 2px solid var(--red); }
+
+  /* ── TBODY ── */
+  tbody tr {
+    border-bottom: 1px solid var(--border);
+    transition: background 0.1s;
+  }
+  tbody tr:hover { background: rgba(200,16,46,0.04); }
+  tbody tr.hidden { display: none; }
+
+  td {
+    padding: 8px 10px;
+    font-size: 12px;
+    text-align: right;
+    font-family: 'IBM Plex Mono', monospace;
+    border-right: 1px solid var(--border);
+    white-space: nowrap;
+    color: #333;
+  }
+  td:first-child {
+    text-align: left;
+    font-family: 'IBM Plex Sans', sans-serif;
+    font-weight: 500;
+    font-size: 12.5px;
+    color: var(--dark);
+    padding-left: 16px;
+    max-width: 200px;
+  }
+  td.group-race { border-left: 2px solid var(--border); }
+
+  /* row number */
+  td.rownum {
+    font-size: 10px;
+    color: var(--muted);
+    width: 32px;
+    text-align: center;
+    padding: 8px 4px;
+    font-family: 'IBM Plex Mono', monospace;
+  }
+
+  /* type badge */
+  .badge {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 20px;
+    font-size: 10px;
+    font-weight: 600;
+    font-family: 'IBM Plex Sans', sans-serif;
+    letter-spacing: 0.3px;
+  }
+  .badge-Open     { background: var(--open-bg);     color: var(--open-txt); }
+  .badge-Pipeline { background: var(--pipeline-bg); color: var(--pipeline-txt); }
+  .badge-Target   { background: var(--target-bg);   color: var(--target-txt); }
+
+  /* null value */
+  .null { color: #bbb; font-size: 11px; }
+
+  /* ── FOOTER ── */
+  footer {
+    background: var(--dark);
+    color: #555;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 10px;
+    padding: 12px 32px;
+    letter-spacing: 0.5px;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Hattie B's Hot Chicken</h1>
+  <span class="sub">All Locations — Demographics Summary · 3-Mile Radius</span>
+  <span class="count" id="countDisplay"></span>
+</header>
+
+<div class="controls">
+  <span class="filter-label">Type</span>
+  <div class="filter-btns">
+    <button class="filter-btn active" data-filter="All">All</button>
+    <button class="filter-btn" data-filter="Open">Open</button>
+    <button class="filter-btn" data-filter="Pipeline">Pipeline</button>
+    <button class="filter-btn" data-filter="Target">Target</button>
+  </div>
+  <div class="search-wrap">
+    <input type="text" id="searchInput" placeholder="Search location…">
+  </div>
+</div>
+
+<div class="table-wrap">
+<table id="mainTable">
+<thead>
+  <tr>
+    <th colspan="2"></th>
+    <th colspan="2"></th>
+    <th colspan="5">CORE DEMOGRAPHICS</th>
+    <th colspan="5" class="group-race">RACE / ETHNICITY %</th>
+    <th colspan="4">RACE / ETHNICITY POPULATION</th>
+  </tr>
+  <tr>
+    <th data-col="rownum" style="width:36px">#</th>
+    <th data-col="name" style="min-width:170px; text-align:left">Location</th>
+    <th data-col="type" style="min-width:90px">Type</th>
+    <th data-col="pop">Pop</th>
+    <th data-col="daytime">Daytime</th>
+    <th data-col="hh">HH</th>
+    <th data-col="hhi">HHI</th>
+    <th data-col="white_pct" class="group-race">White %</th>
+    <th data-col="black_pct">Black %</th>
+    <th data-col="hisp_pct">Hisp. %</th>
+    <th data-col="asian_pct">Asian %</th>
+    <th data-col="other_pct">Other %</th>
+    <th data-col="white_pop">White Pop</th>
+    <th data-col="black_pop">Black Pop</th>
+    <th data-col="hisp_pop">Hisp. Pop</th>
+    <th data-col="asian_pop">Asian Pop</th>
+  </tr>
+</thead>
+<tbody id="tableBody"></tbody>
+</table>
+</div>
+
+<footer>Source: STI PopStats 2025 · Claritas 2025 · 3-Mile Trade Area · As of April 2026</footer>
+
+<script>
+const RAW = [{"name":"Wicker Park (Chicago)","type":"Pipeline","pop":584695,"daytime":961605,"hh":288333,"hhi":126000,"white_pct":0.61,"black_pct":0.12,"hisp_pct":0.21,"asian_pct":0.07,"other_pct":0.2,"white_pop":355264,"black_pop":67478,"hisp_pop":123262,"asian_pop":43731},{"name":"Chicago - Wrigleyville","type":"Open","pop":457263,"daytime":449557,"hh":232764,"hhi":114000,"white_pct":0.64,"black_pct":0.07,"hisp_pct":0.16,"asian_pct":0.08,"other_pct":0.05,"white_pop":293472,"black_pop":31370,"hisp_pop":73992,"asian_pop":37046},{"name":"River North (Chicago)","type":"Pipeline","pop":377225,"daytime":1125057,"hh":210089,"hhi":139000,"white_pct":0.64,"black_pct":0.1,"hisp_pct":0.1,"asian_pct":0.14,"other_pct":0.11,"white_pop":242564,"black_pop":38398,"hisp_pop":37368,"asian_pop":53059},{"name":"Dallas - Oak Lawn","type":"Open","pop":204642,"daytime":502941,"hh":109756,"hhi":113000,"white_pct":0.55,"black_pct":0.13,"hisp_pct":0.22,"asian_pct":0.06,"other_pct":0.04,"white_pop":112795,"black_pop":25637,"hisp_pop":45086,"asian_pop":12661},{"name":"Atlanta - East","type":"Open","pop":192966,"daytime":343309,"hh":93273,"hhi":128000,"white_pct":0.57,"black_pct":0.25,"hisp_pct":0.07,"asian_pct":0.06,"other_pct":0.05,"white_pop":109588,"black_pop":47619,"hisp_pop":13375,"asian_pop":11994},{"name":"Atlanta - West Midtown","type":"Open","pop":182651,"daytime":378805,"hh":88103,"hhi":105000,"white_pct":0.43,"black_pct":0.38,"hisp_pct":0.07,"asian_pct":0.07,"other_pct":0.05,"white_pop":78992,"black_pop":69743,"hisp_pop":12084,"asian_pop":13390},{"name":"Nashville - Midtown","type":"Open","pop":138244,"daytime":329222,"hh":65553,"hhi":94000,"white_pct":0.58,"black_pct":0.29,"hisp_pct":0.05,"asian_pct":0.04,"other_pct":0.04,"white_pop":79897,"black_pop":39483,"hisp_pop":7080,"asian_pop":5910},{"name":"Nashville - Lower Broadway","type":"Open","pop":133755,"daytime":323816,"hh":62913,"hhi":91000,"white_pct":0.54,"black_pct":0.31,"hisp_pct":0.06,"asian_pct":0.04,"other_pct":0.05,"white_pop":72633,"black_pop":41502,"hisp_pop":8170,"asian_pop":5421},{"name":"Austin - S. Lamar","type":"Open","pop":124442,"daytime":203131,"hh":62689,"hhi":118000,"white_pct":0.61,"black_pct":0.03,"hisp_pct":0.25,"asian_pct":0.05,"other_pct":0.05,"white_pop":75773,"black_pop":3816,"hisp_pop":31678,"asian_pop":6571},{"name":"Plano","type":"Pipeline","pop":123361,"daytime":185317,"hh":53845,"hhi":116000,"white_pct":0.56,"black_pct":0.11,"hisp_pct":0.14,"asian_pct":0.18,"other_pct":0.15,"white_pop":69514,"black_pop":13427,"hisp_pop":17506,"asian_pop":21839},{"name":"The Domain NORTHSIDE","type":"Open","pop":119882,"daytime":205474,"hh":56035,"hhi":95000,"white_pct":0.46,"black_pct":0.06,"hisp_pct":0.32,"asian_pct":0.11,"other_pct":0.05,"white_pop":54892,"black_pop":7648,"hisp_pop":38435,"asian_pop":12996},{"name":"Nashville - Melrose","type":"Open","pop":112267,"daytime":308384,"hh":53009,"hhi":98000,"white_pct":0.64,"black_pct":0.18,"hisp_pct":0.08,"asian_pct":0.05,"other_pct":0.04,"white_pop":72382,"black_pop":20324,"hisp_pop":8722,"asian_pop":6033},{"name":"Memphis","type":"Open","pop":102479,"daytime":173377,"hh":46739,"hhi":52000,"white_pct":0.32,"black_pct":0.57,"hisp_pct":0.05,"asian_pct":0.02,"other_pct":0.03,"white_pop":33101,"black_pop":58869,"hisp_pop":5505,"asian_pop":1831},{"name":"East Nashville","type":"Pipeline","pop":85791,"daytime":109595,"hh":39123,"hhi":93000,"white_pct":0.57,"black_pct":0.3,"hisp_pct":0.09,"asian_pct":0.02,"other_pct":0.12,"white_pop":48563,"black_pop":25629,"hisp_pop":7356,"asian_pop":1554},{"name":"Nashville - West","type":"Open","pop":81571,"daytime":225614,"hh":36149,"hhi":93000,"white_pct":0.61,"black_pct":0.23,"hisp_pct":0.07,"asian_pct":0.05,"other_pct":0.04,"white_pop":49954,"black_pop":18399,"hisp_pop":5545,"asian_pop":4335},{"name":"Knoxville","type":"Pipeline","pop":77396,"daytime":155238,"hh":32040,"hhi":49000,"white_pct":0.69,"black_pct":0.17,"hisp_pct":0.09,"asian_pct":0.02,"other_pct":0.12,"white_pop":53523,"black_pop":13107,"hisp_pop":6787,"asian_pop":1613},{"name":"Birmingham","type":"Open","pop":72841,"daytime":217344,"hh":33949,"hhi":67000,"white_pct":0.56,"black_pct":0.33,"hisp_pct":0.05,"asian_pct":0.03,"other_pct":0.03,"white_pop":41109,"black_pop":23784,"hisp_pop":3306,"asian_pop":2445},{"name":"Germantown","type":"Pipeline","pop":63439,"daytime":73706,"hh":26393,"hhi":120000,"white_pct":0.68,"black_pct":0.21,"hisp_pct":0.04,"asian_pct":0.05,"other_pct":0.07,"white_pop":42845,"black_pop":13315,"hisp_pop":2774,"asian_pop":3118},{"name":"Auburn","type":"Pipeline","pop":60740,"daytime":91764,"hh":24986,"hhi":62000,"white_pct":0.64,"black_pct":0.2,"hisp_pct":0.05,"asian_pct":0.08,"other_pct":0.07,"white_pop":39068,"black_pop":12301,"hisp_pop":3150,"asian_pop":4945},{"name":"Clift Farm","type":"Pipeline","pop":56421,"daytime":43061,"hh":21282,"hhi":132000,"white_pct":0.66,"black_pct":0.18,"hisp_pct":0.06,"asian_pct":0.06,"other_pct":0.11,"white_pop":37112,"black_pop":10137,"hisp_pop":3661,"asian_pop":3188},{"name":"Franklin - Factory","type":"Open","pop":55242,"daytime":73365,"hh":23104,"hhi":116000,"white_pct":0.75,"black_pct":0.07,"hisp_pct":0.1,"asian_pct":0.04,"other_pct":0.04,"white_pop":41467,"black_pop":3726,"hisp_pop":5520,"asian_pop":2394},{"name":"Huntsville","type":"Open","pop":52243,"daytime":97204,"hh":23692,"hhi":68000,"white_pct":0.58,"black_pct":0.21,"hisp_pct":0.13,"asian_pct":0.01,"other_pct":0.05,"white_pop":30491,"black_pop":11202,"hisp_pop":7037,"asian_pop":739},{"name":"Chattanooga","type":"Pipeline","pop":45317,"daytime":95926,"hh":21255,"hhi":80000,"white_pct":0.66,"black_pct":0.23,"hisp_pct":0.05,"asian_pct":0.02,"other_pct":0.08,"white_pop":29991,"black_pop":10475,"hisp_pop":2455,"asian_pop":1031},{"name":"Donelson","type":"Pipeline","pop":37522,"daytime":52210,"hh":17271,"hhi":82000,"white_pct":0.68,"black_pct":0.16,"hisp_pct":0.12,"asian_pct":0.03,"other_pct":0.13,"white_pop":25359,"black_pop":6072,"hisp_pop":4359,"asian_pop":1054},{"name":"Brentwood","type":"Pipeline","pop":31294,"daytime":47086,"hh":12316,"hhi":161000,"white_pct":0.85,"black_pct":0.04,"hisp_pct":0.04,"asian_pct":0.05,"other_pct":0.06,"white_pop":26709,"black_pop":1209,"hisp_pop":1130,"asian_pop":1566},{"name":"Sagefield","type":"Pipeline","pop":13677,"daytime":8607,"hh":4545,"hhi":154000,"white_pct":0.85,"black_pct":0.01,"hisp_pct":0.05,"asian_pct":0.04,"other_pct":0.1,"white_pop":11688,"black_pop":164,"hisp_pop":631,"asian_pop":526},{"name":"Athens","type":"Target","pop":67801.0,"daytime":127751.0,"hh":26745.0,"hhi":46933.0,"white_pct":0.58,"white_pop":39620.0,"black_pct":0.24,"black_pop":16517.0,"hisp_pct":0.09,"hisp_pop":5793.0,"asian_pct":0.05,"asian_pop":3118.0,"other_pct":0.04},{"name":"Cumming","type":"Target","pop":56341.0,"daytime":49364.0,"hh":18482.0,"hhi":164213.0,"white_pct":0.52,"white_pop":29288.0,"black_pct":0.04,"black_pop":2225.0,"hisp_pct":0.09,"hisp_pop":5131.0,"asian_pct":0.31,"asian_pop":17473.0,"other_pct":0.04},{"name":"Duluth","type":"Target","pop":73296.0,"daytime":81157.0,"hh":26624.0,"hhi":101849.0,"white_pct":0.3,"white_pop":21998.0,"black_pct":0.21,"black_pop":15436.0,"hisp_pct":0.16,"hisp_pop":11585.0,"asian_pct":0.29,"asian_pop":21069.0,"other_pct":0.04},{"name":"East Cobb","type":"Target","pop":66000.0,"daytime":62115.0,"hh":22782.0,"hhi":180754.0,"white_pct":0.73,"white_pop":48071.0,"black_pct":0.04,"black_pop":2817.0,"hisp_pct":0.06,"hisp_pop":4099.0,"asian_pct":0.12,"asian_pop":7766.0,"other_pct":0.05},{"name":"Johns Creek","type":"Target","pop":78871.0,"daytime":76081.0,"hh":25280.0,"hhi":181672.0,"white_pct":0.45,"white_pop":35510.0,"black_pct":0.08,"black_pop":6571.0,"hisp_pct":0.06,"hisp_pop":4691.0,"asian_pct":0.36,"asian_pop":28424.0,"other_pct":0.05},{"name":"Kennesaw","type":"Target","pop":54583.0,"daytime":107431.0,"hh":22136.0,"hhi":90106.0,"white_pct":0.5,"white_pop":27387.0,"black_pct":0.26,"black_pop":14344.0,"hisp_pct":0.11,"hisp_pop":5983.0,"asian_pct":0.07,"asian_pop":3595.0,"other_pct":0.06},{"name":"Lenox Square","type":"Target","pop":133999.0,"daytime":165921.0,"hh":68141.0,"hhi":122849.0,"white_pct":0.6,"white_pop":79877.0,"black_pct":0.16,"black_pop":20992.0,"hisp_pct":0.13,"hisp_pop":18008.0,"asian_pct":0.07,"asian_pop":9469.0,"other_pct":0.04},{"name":"Peachtree City","type":"Target","pop":35987.0,"daytime":37541.0,"hh":13746.0,"hhi":120703.0,"white_pct":0.66,"white_pop":23860.0,"black_pct":0.1,"black_pop":3646.0,"hisp_pct":0.1,"hisp_pop":3588.0,"asian_pct":0.09,"asian_pop":3294.0,"other_pct":0.04},{"name":"Peachtree Corners","type":"Target","pop":79398.0,"daytime":98370.0,"hh":29754.0,"hhi":89430.0,"white_pct":0.35,"white_pop":28167.0,"black_pct":0.19,"black_pop":15329.0,"hisp_pct":0.31,"hisp_pop":24318.0,"asian_pct":0.1,"asian_pop":8325.0,"other_pct":0.04},{"name":"Snellville","type":"Target","pop":70356.0,"daytime":63374.0,"hh":22448.0,"hhi":105412.0,"white_pct":0.37,"white_pop":25795.0,"black_pct":0.33,"black_pop":23096.0,"hisp_pct":0.14,"hisp_pop":9992.0,"asian_pct":0.12,"asian_pop":8254.0,"other_pct":0.05},{"name":"Vinings","type":"Target","pop":85893.0,"daytime":137204.0,"hh":44145.0,"hhi":102659.0,"white_pct":0.43,"white_pop":37236.0,"black_pct":0.31,"black_pop":26519.0,"hisp_pct":0.1,"hisp_pop":8932.0,"asian_pct":0.09,"asian_pop":7679.0,"other_pct":0.06},{"name":"Woodstock","type":"Target","pop":65302.0,"daytime":62670.0,"hh":25009.0,"hhi":112443.0,"white_pct":0.69,"white_pop":44786.0,"black_pct":0.1,"black_pop":6309.0,"hisp_pct":0.13,"hisp_pop":8545.0,"asian_pct":0.03,"asian_pop":1886.0,"other_pct":0.06},{"name":"Alpharetta","type":"Pipeline","pop":71446.0,"daytime":109129.0,"hh":27693.0,"hhi":145154.0,"white_pct":0.54,"white_pop":38353.0,"black_pct":0.11,"black_pop":8145.0,"hisp_pct":0.14,"hisp_pop":9708.0,"asian_pct":0.16,"asian_pop":11434.0,"other_pct":0.05},{"name":"Perimeter","type":"Pipeline","pop":112518.0,"daytime":181626.0,"hh":50850.0,"hhi":122787.0,"white_pct":0.54,"white_pop":61260.0,"black_pct":0.16,"black_pop":17670.0,"hisp_pct":0.1,"hisp_pop":11576.0,"asian_pct":0.15,"asian_pop":16678.0,"other_pct":0.05}];
+
+let currentSort = { col: 'pop', dir: 'desc' };
+let currentFilter = 'All';
+let currentSearch = '';
+
+function fmt(v, type) {
+  if (v === null || v === undefined) return '<span class="null">—</span>';
+  if (type === 'pct') return (v * 100).toFixed(0) + '%';
+  if (type === 'hhi') return '$' + Math.round(v/1000) + 'k';
+  if (type === 'num') return v.toLocaleString('en-US', {maximumFractionDigits: 0});
+  return v;
+}
+
+function sortData(data) {
+  const col = currentSort.col;
+  const dir = currentSort.dir;
+  return [...data].sort((a, b) => {
+    let av = a[col], bv = b[col];
+    if (av === null || av === undefined) av = dir === 'asc' ? Infinity : -Infinity;
+    if (bv === null || bv === undefined) bv = dir === 'asc' ? Infinity : -Infinity;
+    if (typeof av === 'string') return dir === 'asc' ? av.localeCompare(bv) : bv.localeCompare(av);
+    return dir === 'asc' ? av - bv : bv - av;
+  });
+}
+
+function filterData(data) {
+  return data.filter(r => {
+    const typeMatch = currentFilter === 'All' || r.type === currentFilter;
+    const searchMatch = !currentSearch || r.name.toLowerCase().includes(currentSearch.toLowerCase());
+    return typeMatch && searchMatch;
+  });
+}
+
+function render() {
+  const filtered = filterData(RAW);
+  const sorted = sortData(filtered);
+  const tbody = document.getElementById('tableBody');
+
+  tbody.innerHTML = sorted.map((r, i) => `
+    <tr>
+      <td class="rownum">${i + 1}</td>
+      <td>${r.name}</td>
+      <td style="text-align:center"><span class="badge badge-${r.type}">${r.type}</span></td>
+      <td>${fmt(r.pop, 'num')}</td>
+      <td>${fmt(r.daytime, 'num')}</td>
+      <td>${fmt(r.hh, 'num')}</td>
+      <td>${fmt(r.hhi, 'hhi')}</td>
+      <td class="group-race">${fmt(r.white_pct, 'pct')}</td>
+      <td>${fmt(r.black_pct, 'pct')}</td>
+      <td>${fmt(r.hisp_pct, 'pct')}</td>
+      <td>${fmt(r.asian_pct, 'pct')}</td>
+      <td>${fmt(r.other_pct, 'pct')}</td>
+      <td>${fmt(r.white_pop, 'num')}</td>
+      <td>${fmt(r.black_pop, 'num')}</td>
+      <td>${fmt(r.hisp_pop, 'num')}</td>
+      <td>${fmt(r.asian_pop, 'num')}</td>
+    </tr>
+  `).join('');
+
+  // update count
+  document.getElementById('countDisplay').textContent = `${sorted.length} of ${RAW.length} locations`;
+
+  // update sort indicators
+  document.querySelectorAll('thead tr:last-child th').forEach(th => {
+    th.classList.remove('sorted-asc','sorted-desc');
+    if (th.dataset.col === currentSort.col) {
+      th.classList.add(currentSort.dir === 'asc' ? 'sorted-asc' : 'sorted-desc');
+    }
+  });
+}
+
+// Sort click
+document.querySelectorAll('thead tr:last-child th[data-col]').forEach(th => {
+  th.addEventListener('click', () => {
+    const col = th.dataset.col;
+    if (col === 'rownum') return;
+    if (currentSort.col === col) {
+      currentSort.dir = currentSort.dir === 'asc' ? 'desc' : 'asc';
+    } else {
+      currentSort.col = col;
+      currentSort.dir = col === 'name' || col === 'type' ? 'asc' : 'desc';
+    }
+    render();
+  });
+});
+
+// Filter buttons
+document.querySelectorAll('.filter-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    currentFilter = btn.dataset.filter;
+    render();
+  });
+});
+
+// Search
+document.getElementById('searchInput').addEventListener('input', e => {
+  currentSearch = e.target.value;
+  render();
+});
+
+render();
+</script>
+</body>
+</html>
